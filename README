@@ -1066,7 +1066,7 @@ OBJECT-ORIENTED INTERFACE
         the same octet encoding "encode" would produce for the object's
         current flags (see "utf8", "ascii", "latin1", "binary"), regardless
         of any PerlIO encoding layer already present on $filehandle. As with
-        "encode", do not additionally push a ":encoding(UTF-8)" (or similar)
+        "encode", do not additionally push a :encoding(UTF-8) (or similar)
         layer onto the handle, or the output will be double-encoded.
 
     $perl_scalar = $json->decode ($json_text, my $json_type)

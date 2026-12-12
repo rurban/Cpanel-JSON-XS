@@ -4328,9 +4328,10 @@ decode_bignum (pTHX_ const char *klass, const char *start, STRLEN len)
   sv_catpvs (newname, "::new");
   if (!get_cv (SvPV_nolen (newname), 0))
     {
-      SV *req = sv_2mortal (newSVpvs ("require "));
-      sv_catpvn (req, klass, klen);
-      eval_pv (SvPV_nolen (req), TRUE);
+      /* not eval_pv("require ..."): on 5.8 that ends the program when
+         called from inside encode */
+      PUTBACK;
+      Perl_load_module (aTHX_ PERL_LOADMOD_NOIMPORT, newSVpvn (klass, klen), NULL);
       SPAGAIN;
     }
 
@@ -4340,11 +4341,19 @@ decode_bignum (pTHX_ const char *klass, const char *start, STRLEN len)
   PUSHs (sv_2mortal (newSVpvn (klass, klen)));
   PUSHs (sv_2mortal (newSVpvn (start, len)));
   PUTBACK;
-  count = call_method ("new", G_SCALAR);
+  /* G_EVAL: new() loads its math library lazily with string evals that
+     die and are caught; on 5.8 such an unwind ends the program unless the
+     call is protected */
+  count = call_method ("new", G_SCALAR | G_EVAL);
   SPAGAIN;
   retval = count > 0 ? SvREFCNT_inc (POPs) : newSV (0);
   PUTBACK;
   FREETMPS; LEAVE;
+  if (SvTRUE (ERRSV))
+    {
+      SvREFCNT_dec (retval);
+      croak (NULL); /* rethrow $@ */
+    }
   return retval;
 }
 
