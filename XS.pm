@@ -2418,6 +2418,7 @@ license and the GPL.
 =cut
 
 sub allow_bigint {
+    require Carp;
     Carp::carp("allow_bigint() is obsoleted. use allow_bignum() instead.");
 }
 
