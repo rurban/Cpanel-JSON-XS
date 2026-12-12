@@ -2,7 +2,7 @@ Revision history for Perl extension Cpanel::JSON::XS
 
 TODO: http://stevehanov.ca/blog/index.php?id=104 compression
 
-4.84 (unreleased)
+4.84 2026-12-12 (rurban)
 
 	- Security fixes:
 	  * incr_parse: never write into an incr_text buffer shared

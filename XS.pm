@@ -1,5 +1,5 @@
 package Cpanel::JSON::XS;
-our $VERSION = '4.83';
+our $VERSION = '4.84';
 our $XS_VERSION = $VERSION;
 # $VERSION = eval $VERSION;
 
