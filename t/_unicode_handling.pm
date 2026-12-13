@@ -2,7 +2,7 @@
 package
     _unicode_handling;
 
-our $VERSION = '4.84';
+our $VERSION = '4.85';
 
 # this is a dummy pragma for 5.005.
 

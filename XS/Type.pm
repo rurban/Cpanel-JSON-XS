@@ -1,6 +1,6 @@
 package Cpanel::JSON::XS::Type;
 
-our $VERSION = '4.84';
+our $VERSION = '4.85';
 
 =pod
 

@@ -2,6 +2,14 @@ Revision history for Perl extension Cpanel::JSON::XS
 
 TODO: http://stevehanov.ca/blog/index.php?id=104 compression
 
+4.85 2026-12-13 (rurban)
+
+	- Fix t/13_limit.t on 32-bit platforms with 64-bit IV, e.g. i686
+	  (GH #263). max_size larger than the maximal string size is now
+	  clamped to it, instead of being truncated (2**32 wrapped to 0,
+	  disabling the limit).
+	- Fix a -Wpointer-to-int-cast warning in decode_hv on 32-bit.
+
 4.84 2026-12-12 (rurban)
 
 	- Security fixes:
