@@ -1011,7 +1011,9 @@ OBJECT-ORIENTED INTERFACE
         exception. This setting has no effect on "encode" (yet).
 
         If no argument is given, the limit check will be deactivated (same
-        as when 0 is specified).
+        as when 0 is specified). Values larger than the maximal string size
+        of the platform (e.g. "2**32" with a 32-bit "size_t") are clamped to
+        it.
 
         See "SECURITY CONSIDERATIONS", below, for more info on why this is
         useful.

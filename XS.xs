@@ -4906,7 +4906,7 @@ decode_hv (pTHX_ dec_t *dec, SV *typesv)
 
           /* the next line creates a mortal sv each time it's called. */
           /* might want to optimise this for common cases. */
-          if (LIKELY((UV)he))
+          if (LIKELY(he != NULL))
             cb = hv_fetch_ent (dec->json.cb_sk_object, hv_iterkeysv (he), 0, 0);
 
           if (cb)
@@ -5833,7 +5833,9 @@ U32 get_max_depth (JSON *self)
 
 void max_size (JSON *self, UV max_size = 0)
     PPCODE:
-        self->max_size = (STRLEN)max_size;
+        /* clamp to STRLEN, e.g. 2**32 with 32-bit size_t and 64-bit IV.
+           Truncating it would wrap to 0, disabling the limit. */
+        self->max_size = max_size > (UV)(~(STRLEN)0) ? ~(STRLEN)0 : (STRLEN)max_size;
         XPUSHs (ST (0));
 
 UV get_max_size (JSON *self)

@@ -32,10 +32,11 @@ like ($@, qr/maximum nesting level/, 'TO_JSON chain is limited by max_depth');
 eval { Cpanel::JSON::XS->new->allow_tags->max_depth(10)->encode([bless {}, 'ChainFREEZE']) };
 like ($@, qr/maximum nesting level/, 'FREEZE chain is limited by max_depth');
 
-# max_size is not truncated to 32 bit
-SKIP: {
-  skip "32-bit IV", 2 if $Config{ivsize} < 8;
-  is (Cpanel::JSON::XS->new->max_size (2**32)->get_max_size, 2**32, 'max_size 2**32');
+# max_size is not truncated to 32 bit, but clamped to the maximal
+# string size (GH #263: 32-bit size_t with 64-bit IV)
+{
+  my $max = ($Config{ivsize} < 8 || $Config{sizesize} < 8) ? 2**32 - 1 : 2**32;
+  is (Cpanel::JSON::XS->new->max_size (2**32)->get_max_size, $max, 'max_size 2**32');
   is (Cpanel::JSON::XS->new->max_size (3e9)->get_max_size, 3e9, 'max_size 3e9');
 }
 
