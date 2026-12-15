@@ -6,14 +6,14 @@ use Encode ();
 use Cpanel::JSON::XS;
 
 my $freed = 0;
-package Str;
+package StrObj; # cperl: Str is a reserved coretype, which cannot be blessed into
 use overload '""' => sub { 'str' }, fallback => 1;
 sub DESTROY { $freed++ }
 
 package main;
-Cpanel::JSON::XS->new->convert_blessed->encode([ bless {}, 'Str' ]);
+Cpanel::JSON::XS->new->convert_blessed->encode([ bless {}, 'StrObj' ]);
 is( $freed, 1, 'hash object' );
-{ my $s = 'x'; Cpanel::JSON::XS->new->convert_blessed->encode([ bless \$s, 'Str' ]) }
+{ my $s = 'x'; Cpanel::JSON::XS->new->convert_blessed->encode([ bless \$s, 'StrObj' ]) }
 is( $freed, 2, 'scalar object' );
 
 
