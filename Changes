@@ -12,6 +12,7 @@ TODO: http://stevehanov.ca/blog/index.php?id=104 compression
 	- canonical: support the cperl inline SwissTable hashes
 	  (PERL_HASH_SWISS_INLINE).
 	- t/129_stringify_leak.t: Str is a cperl coretype, renamed to StrObj.
+	- Makefile.PL: no README target in the perl core (PERL_CORE).
 
 4.85 2026-12-13 (rurban)
 

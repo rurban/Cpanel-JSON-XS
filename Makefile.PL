@@ -191,7 +191,9 @@ sub test {
 
 sub top_targets {
   local $_ = shift->SUPER::top_targets(@_);
-  s/\$\(FIRST_MAKEFILE\) blibdirs/\$(FIRST_MAKEFILE\) blibdirs README/;
+  # not in the perl core: no README there, and no pod2text yet
+  s/\$\(FIRST_MAKEFILE\) blibdirs/\$(FIRST_MAKEFILE\) blibdirs README/
+    unless $ENV{PERL_CORE};
   $_
 }
 
