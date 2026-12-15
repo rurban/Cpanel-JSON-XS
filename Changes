@@ -2,6 +2,17 @@ Revision history for Perl extension Cpanel::JSON::XS
 
 TODO: http://stevehanov.ca/blog/index.php?id=104 compression
 
+4.86 TBD
+
+	- Fix t/122_type_encode.t on 32-bit IV platforms: the bignum FLOAT
+	  test used an integer literal which is an NV there.
+	- Detect the UCRT nan strings with mingw ANSI stdio (-nan(ind)).
+	- utf8_range: no AVX2 validator with gcc on Win64 (GCC bug 54412,
+	  crashed on every UTF-8 decode).
+	- canonical: support the cperl inline SwissTable hashes
+	  (PERL_HASH_SWISS_INLINE).
+	- t/129_stringify_leak.t: Str is a cperl coretype, renamed to StrObj.
+
 4.85 2026-12-13 (rurban)
 
 	- Fix t/13_limit.t on 32-bit platforms with 64-bit IV, e.g. i686
