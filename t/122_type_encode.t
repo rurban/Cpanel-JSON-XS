@@ -125,8 +125,9 @@ eval { Cpanel::JSON::XS->new->encode(\2, JSON_TYPE_BOOL) };
 like($@, qr/cannot encode reference to scalar/,
      'JSON_TYPE_BOOL of \2 croaks');
 
-# the ".0" appended to an integer with allow_bignum overflowed the buffer
-is(Cpanel::JSON::XS->new->allow_bignum->encode({ k1 => 1446800527275131137 },
+# the ".0" appended to an integer with allow_bignum overflowed the buffer.
+# A string, as the literal is an NV with a 32-bit IV, which takes the NV path.
+is(Cpanel::JSON::XS->new->allow_bignum->encode({ k1 => '1446800527275131137' },
                                               json_type_hashof(JSON_TYPE_FLOAT)),
    '{"k1":1446800527275131137.0}',
    'JSON_TYPE_FLOAT integer with allow_bignum gets ".0"');
