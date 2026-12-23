@@ -2,7 +2,7 @@ Revision history for Perl extension Cpanel::JSON::XS
 
 TODO: http://stevehanov.ca/blog/index.php?id=104 compression
 
-4.86 TBD
+4.86 2026-12-23 (rurban)
 
 	- Fix t/122_type_encode.t on 32-bit IV platforms: the bignum FLOAT
 	  test used an integer literal which is an NV there.
