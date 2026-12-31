@@ -2,7 +2,7 @@ Revision history for Perl extension Cpanel::JSON::XS
 
 TODO: http://stevehanov.ca/blog/index.php?id=104 compression
 
-4.86 unreleased
+4.86 2026-12-31 (rurban)
 
 	- Fix convert_blessed + allow_stringify on Perl 5.8: the "" overload of
 	  a blessed scalar ref was bypassed, encoding the inner scalar (GH #264,
