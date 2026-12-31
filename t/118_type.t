@@ -17,6 +17,9 @@ BEGIN {
 
 use Test::More tests => 385;
 
+# Some perls (5.8.0-5.8.7, older MSVCRT Windows builds) numify "Inf" to 0 (GH #266)
+my $inf0 = int('Inf') == 0;
+
 my $cjson = Cpanel::JSON::XS->new->canonical->require_types;
 my $bigcjson = Cpanel::JSON::XS->new->canonical->require_types->allow_bignum;
 
@@ -120,8 +123,8 @@ if ($Config{ivsize} == 4) {
   is($cjson->encode(-2147483649.5, JSON_TYPE_INT), '-2147483648');  # -2^31-1
   is($cjson->encode(-2147483650.5, JSON_TYPE_INT), '-2147483648');  # -2^31-2
 
-  is($cjson->encode(  int( 'Inf'), JSON_TYPE_INT), ($] >= 5.008 && $] < 5.008008) ? '0' :  '4294967295');
-  is($cjson->encode(  int('-Inf'), JSON_TYPE_INT), ($] >= 5.008 && $] < 5.008008) ? '0' : '-2147483648');
+  is($cjson->encode(  int( 'Inf'), JSON_TYPE_INT), $inf0 ? '0' :  '4294967295');
+  is($cjson->encode(  int('-Inf'), JSON_TYPE_INT), $inf0 ? '0' : '-2147483648');
 
   is($cjson->encode(        'Inf', JSON_TYPE_INT),  '4294967295');
   is($cjson->encode(       '-Inf', JSON_TYPE_INT), '-2147483648');
@@ -162,8 +165,8 @@ SKIP: {
   is($cjson->encode(-9223372036854775809.5, JSON_TYPE_INT), '-9223372036854775808');  # -2^63-1
   is($cjson->encode(-9223372036854775810.5, JSON_TYPE_INT), '-9223372036854775808');  # -2^63-2
 
-  is($cjson->encode(           int( 'Inf'), JSON_TYPE_INT), ($] >= 5.008 && $] < 5.008008) ? '0' : '18446744073709551615');
-  is($cjson->encode(           int('-Inf'), JSON_TYPE_INT), ($] >= 5.008 && $] < 5.008008) ? '0' : '-9223372036854775808');
+  is($cjson->encode(           int( 'Inf'), JSON_TYPE_INT), $inf0 ? '0' : '18446744073709551615');
+  is($cjson->encode(           int('-Inf'), JSON_TYPE_INT), $inf0 ? '0' : '-9223372036854775808');
 
   is($cjson->encode(                 'Inf', JSON_TYPE_INT), '18446744073709551615');
   is($cjson->encode(                '-Inf', JSON_TYPE_INT), '-9223372036854775808');
@@ -252,8 +255,8 @@ SKIP: {
   skip "unknown nvtype $Config{nvtype}, " .
     exists $Config{longdblkind} ? "longdblkind $Config{longdblkind}" : "", 6
       unless $fltinf;
-  is($cjson->encode(  int( 'Inf'), JSON_TYPE_FLOAT), ($] >= 5.008 && $] < 5.008008) ? '0.0' :  $fltinf);
-  is($cjson->encode(  int('-Inf'), JSON_TYPE_FLOAT), ($] >= 5.008 && $] < 5.008008) ? '0.0' : "-$fltinf");
+  is($cjson->encode(  int( 'Inf'), JSON_TYPE_FLOAT), $inf0 ? '0.0' :  $fltinf);
+  is($cjson->encode(  int('-Inf'), JSON_TYPE_FLOAT), $inf0 ? '0.0' : "-$fltinf");
   is($cjson->encode(        'Inf', JSON_TYPE_FLOAT),  $fltinf);
   is($cjson->encode(       '-Inf', JSON_TYPE_FLOAT), "-$fltinf");
   is($cjson->encode(      9**9**9, JSON_TYPE_FLOAT),  $fltinf);
@@ -266,8 +269,8 @@ SKIP: {
   skip 'too old', 20 if $] < 5.008;
   is($bigcjson->encode(   int("NaN"), JSON_TYPE_FLOAT), '0.0');
   is($bigcjson->encode(        'NaN', JSON_TYPE_FLOAT), '0.0');
-  is($bigcjson->encode(  int( 'Inf'), JSON_TYPE_FLOAT), ($] >= 5.008 && $] < 5.008008) ? '0.0' :  $fltinf);
-  is($bigcjson->encode(  int('-Inf'), JSON_TYPE_FLOAT), ($] >= 5.008 && $] < 5.008008) ? '0.0' : "-$fltinf");
+  is($bigcjson->encode(  int( 'Inf'), JSON_TYPE_FLOAT), $inf0 ? '0.0' :  $fltinf);
+  is($bigcjson->encode(  int('-Inf'), JSON_TYPE_FLOAT), $inf0 ? '0.0' : "-$fltinf");
   is($bigcjson->encode(        'Inf', JSON_TYPE_FLOAT),  $fltinf);
   is($bigcjson->encode(       '-Inf', JSON_TYPE_FLOAT), "-$fltinf");
   is($bigcjson->encode(      9**9**9, JSON_TYPE_FLOAT),  $fltinf);

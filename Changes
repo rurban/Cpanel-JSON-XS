@@ -2,6 +2,19 @@ Revision history for Perl extension Cpanel::JSON::XS
 
 TODO: http://stevehanov.ca/blog/index.php?id=104 compression
 
+4.87 unreleased
+
+	- Fix convert_blessed + allow_stringify on Perl 5.8: the "" overload of
+	  a blessed scalar ref was bypassed, encoding the inner scalar (GH #264,
+	  reported by kawamurashingo).
+	- Fix 32-bit IV quadmath builds encoding whole NVs above UV_MAX, like
+	  5439409363, with a trailing ".0" (GH #265,
+	  reported by kawamurashingo).
+	- Fix JSON_TYPE_FLOAT of "Inf"/"-Inf" strings on perls which numify
+	  them to 0, like older Windows builds; t/118_type.t probes int("Inf")
+	  instead of the perl version (GH #266, reported by
+	  kawamurashingo).
+
 4.86 2026-12-23 (rurban)
 
 	- Fix t/122_type_encode.t on 32-bit IV platforms: the bignum FLOAT
