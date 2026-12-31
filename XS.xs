@@ -2036,8 +2036,15 @@ encode_stringify_(pTHX_ enc_t *enc, SV *sv, int isref)
     pv = sv_2mortal (newSVpvs(""));
     {
       SV *rv = sv_2mortal (newRV_inc (sv));
+      const int amg = MyAMG (sv);
+#if PERL_VERSION <= 8
+      /* 5.8 keeps the overload flag on the RV, not on the object:
+         a fresh RV would stringify the inner scalar (GH #264) */
+      if (amg)
+        SvAMAGIC_on (rv);
+#endif
       /* an object's "" overload always wins over its inner scalar */
-      if (!isref && (!(enc->json.flags & F_ALLOW_STRINGIFY) || SvAMAGIC (rv)))
+      if (!isref && (!(enc->json.flags & F_ALLOW_STRINGIFY) || amg))
         sv_copypv(pv, rv);
       else
         sv_copypv(pv, sv);
@@ -2835,8 +2842,8 @@ encode_sv (pTHX_ enc_t *enc, SV *sv, SV *typesv)
             }
           else
             {
-
-#if PERL_VERSION < 8 || (PERL_VERSION == 8 && PERL_SUBVERSION < 8)
+              /* not every perl numifies "Inf" or "NaN" strings, e.g. 5.8.0-7
+                 and older MSVCRT builds return 0 (GH #266) */
               if (SvPOKp (sv))
                 {
                   int numtype = grok_number (SvPVX (sv), SvCUR (sv), NULL);
@@ -2851,9 +2858,6 @@ encode_sv (pTHX_ enc_t *enc, SV *sv, SV *typesv)
                 {
                   nv = SvNV_nomg (sv);
                 }
-#else
-              nv = SvNV_nomg (sv);
-#endif
             }
         }
 
@@ -3080,6 +3084,13 @@ encode_sv (pTHX_ enc_t *enc, SV *sv, SV *typesv)
 #if NV_DIG < 31
             || (!force_conversion && had_nokp
                 && (SvNVX(sv) > (NV)UV_MAX || SvNVX(sv) < (NV)IV_MIN))
+#elif UVSIZE < 8
+            /* high-precision NVs print large integers without exponent, so
+               only whole NVs in the 64-bit integer range, which a 64-bit IV
+               would have held, skip the .0 (GH #265, #246) */
+            || (!force_conversion && had_nokp
+                && ((SvNVX(sv) > (NV)UV_MAX && SvNVX(sv) < (NV)18446744073709551616.0)
+                    || (SvNVX(sv) < (NV)IV_MIN && SvNVX(sv) >= (NV)-9223372036854775808.0)))
 #endif
             || (!force_conversion && SvIOK(sv))
             || strchr(enc->cur,'e')
